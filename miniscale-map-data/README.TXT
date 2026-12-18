@@ -25,7 +25,7 @@ Either:
 
         Run the following shell script to convert download to ESPG:3857:
 
-        	bash emergency-alerts-tooling/scripts/convert_miniscale_to_webmerc.sh MiniScale_standard_R28.tif map.tif
+        	bash emergency-alerts-tooling/scripts/convert_os_miniscale_map.sh MiniScale_standard_R28.tif map.tif
 
     	    The following warning is safe to ignore:
 
@@ -49,3 +49,23 @@ For dev/preview/staging/production:
 
 	Confirm s3://miniscale-map-data-* bucket has been created by terraform.
 	Manually copy map.tif to bucket s3://miniscale-map-data-*/
+
+Email map (OS Open Zoomstack tiles and place names, to replace map.tif once the API uses it):
+
+    Build a release with emergency-alerts-tooling/python-utils/email-map-build (see its
+    README.md). It makes a folder with manifest.json, tiles/ and names/.
+
+    Copy the release folder into:
+
+        emergency-alerts-localenv/miniscale-map-data/email-map/<release>/
+
+    and name it as the current release, for example for 2026-12:
+
+        echo '{"release": "2026-12"}' > emergency-alerts-localenv/miniscale-map-data/email-map/current.json
+
+    Recreate local stack as above. localstack.sh uploads the whole email-map folder to
+    s3://local-miniscale-map-data/email-map/, last, after everything else is set up. It
+    takes about 3 minutes (66,000 files). Check with:
+
+        awslocal s3 ls s3://local-miniscale-map-data/email-map/
+        awslocal s3 cp s3://local-miniscale-map-data/email-map/current.json -

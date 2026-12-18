@@ -65,3 +65,9 @@ awslocal ssm put-parameter \
 # Verify test email identity
 awslocal ses verify-email-identity --email-address support@localhost
 
+# The email map's tiles and place names (built by emergency-alerts-tooling's
+# python-utils/email-map-build; see miniscale-map-data/README.TXT). Last, as it's about
+# 66,000 files: everything above is ready first.
+if [ -f "/miniscale-map-data/email-map/current.json" ]; then
+    awslocal s3 sync /miniscale-map-data/email-map s3://local-miniscale-map-data/email-map --only-show-errors
+fi
